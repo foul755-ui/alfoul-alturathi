@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#7c2d12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="الفول التراثي" />
+  <title>مطعم الفول التراثي | نظام الطلبات والكاشير</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: #fdf8f2; color: #291d14; overflow-x: hidden; }
+    body.modal-locked { overflow: hidden !important; position: fixed; width: 100%; height: 100%; touch-action: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.1); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .pulse-ring { animation: pulseRing 2s infinite; }
+    .heritage-bg {
+      background: linear-gradient(135deg, #6b210c 0%, #9a3412 50%, #7c2d12 100%);
+    }
+    .heritage-card {
+      background: #ffffff;
+      border: 1px solid #eadbc8;
+      box-shadow: 0 4px 14px rgba(124, 45, 18, 0.06);
+    }
+  </style>
+</head>
+<body class="pb-28">
+
+  <!-- الشريط العلوي -->
+  <header class="heritage-bg text-amber-50 sticky top-0 z-40 shadow-lg border-b border-amber-500/30">
+    <div class="max-w-3xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <!-- شعار مطعم الفول التراثي -->
+        <div class="w-12 h-12 rounded-2xl bg-amber-50 p-1 flex items-center justify-center shadow-inner shrink-0 border-2 border-amber-400">
+          <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 76 A42 42 0 1 1 102 76" stroke="#1d4ed8" stroke-width="6" stroke-dasharray="5 3" stroke-linecap="round"/>
+            <path d="M24 76 A36 36 0 1 1 96 76" stroke="#7c2d12" stroke-width="2.5"/>
+            <!-- الجرة التراثية -->
+            <path d="M51 32 H69 L67 40 C75 44 79 54 77 66 C75 74 68 78 60 78 C52 78 45 74 43 66 C41 54 45 44 53 40 Z" fill="#d97706" stroke="#7c2d12" stroke-width="2.5"/>
+            <path d="M47 52 H73 M46 58 H74 M48 64 H72" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- المغرفة -->
+            <path d="M62 34 L74 16" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/>
+            <!-- شريط الاسم -->
+            <path d="M14 84 Q60 95 106 84 L102 99 Q60 110 18 99 Z" fill="#1e3a8a"/>
+            <text x="60" y="95" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">الفول التراثي</text>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">مطعم الفول التراثي</h1>
+            <span id="syncBadge" class="text-[10px] bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 px-1.5 py-0.5 rounded-full">متصل</span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] text-amber-200 mt-0.5">
+            <a href="https://maps.app.goo.gl/VoXfFjFYVBJKRieHA?g_st=ic" target="_blank" rel="noopener" class="underline hover:text-white flex items-center gap-1">
+              <span>📍 موقع المطعم على الخريطة</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="openTutorialModal()" title="طريقة الاستخدام" class="bg-amber-950/60 hover:bg-amber-900 text-amber-100 border border-amber-400/30 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
+          <span>🎬</span>
+          <span class="hidden sm:inline">الشرح</span>
+        </button>
+        <button onclick="openHistoryModal()" class="bg-amber-500 hover:bg-amber-400 text-amber-950 px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 shadow">
+          <span>📋</span>
+          <span>السجل</span>
+          <span id="historyCountBadge" class="bg-amber-950 text-amber-100 text-[10px] px-1.5 rounded-full">0</span>
+        </button>
+        <button onclick="openAdminModal()" class="bg-amber-950/70 hover:bg-amber-900 text-amber-200 border border-amber-500/30 px-2.5 py-1.5 rounded-xl text-xs font-bold">
+          ⚙️ الإدارة
+        </button>
+      </div>
+    </div>
+
+    <!-- شريط بيانات العميل الحالي -->
+    <div class="bg-amber-950/50 border-t border-amber-500/20 px-3 py-1.5">
+      <div class="max-w-3xl mx-auto flex items-center justify-between text-xs text-amber-100">
+        <div class="flex items-center gap-2 truncate">
+          <span>👤 <strong id="headerCustomerName">زائر</strong></span>
+          <span class="text-amber-400">•</span>
+          <span id="headerCustomerShop" class="truncate text-amber-200">لم يحدد المحل</span>
+        </div>
+        <button onclick="openUserModal()" class="text-amber-300 hover:text-white underline font-bold shrink-0">تعديل البيانات</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="max-w-3xl mx-auto px-3 pt-3 space-y-3">
+
+    <!-- شريط البحث والطلب الصوتي -->
+    <div class="relative flex items-center gap-2">
+      <div class="relative flex-1">
+        <input id="searchInput" type="text" oninput="handleSearchInput(this.value)" placeholder="ابحث عن صنف (فول، قلابة، معصوب، براد شاي...)" class="w-full bg-white border-2 border-amber-200 focus:border-amber-700 rounded-2xl py-2.5 pr-10 pl-8 text-sm font-semibold outline-none shadow-sm" />
+        <span class="absolute right-3.5 top-2.5 text-amber-700">🔍</span>
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute left-2.5 top-2.5 text-gray-400 hover:text-gray-700 text-sm font-bold">✕</button>
+        <!-- اقتراحات البحث -->
+        <div id="searchSuggestions" class="hidden absolute right-0 left-0 top-12 bg-white border border-amber-200 rounded-2xl shadow-xl z-30 max-h-60 overflow-y-auto divide-y divide-amber-50"></div>
+      </div>
+      <button id="voiceBtn" onclick="startVoiceOrder()" title="اطلب بصوتك" class="bg-amber-800 hover:bg-amber-700 text-white p-3 rounded-2xl shadow-md flex items-center justify-center shrink-0">
+        <span id="voiceIcon">🎙️</span>
+      </button>
+    </div>
+
+    <!-- تنبيه صوتي / حالة -->
+    <div id="voiceStatusBanner" class="hidden bg-amber-100 border border-amber-400 text-amber-950 px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between">
+      <span id="voiceStatusText">جاري الاستماع لطلبك...</span>
+      <button onclick="stopVoiceOrder()" class="text-red-700 underline">إلغاء</button>
+    </div>
+
+    <!-- الأقسام الرئيسية -->
+    <div id="categoriesBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
+
+    <!-- قسم المشروبات المنفصل (صف البرادات وصف الأكواب) -->
+    <div id="drinksSplitContainer" class="hidden space-y-3">
+      <div class="heritage-card rounded-2xl p-3">
+        <h3 class="text-sm font-black text-amber-900 mb-2 flex items-center gap-1.5">
+          <span>🫖</span> <span>البرادات (صف علوي)</span>
+        </h3>
+        <div id="teapotsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+      <div class="heritage-card rounded-2xl p-3">
+        <h3 class="text-sm font-black text-amber-900 mb-2 flex items-center gap-1.5">
+          <span>🥤</span> <span>الأكواب والمشروبات الفردية</span>
+        </h3>
+        <div id="cupsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </div>
+
+    <!-- شبكة الأصناف العامة -->
+    <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+  </main>
+
+  <!-- شريط السلة السفلي -->
+  <div id="bottomCartBar" class="fixed bottom-0 right-0 left-0 bg-white border-t-2 border-amber-300 shadow-2xl px-3 py-2.5 z-30">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <div>
+        <div class="text-xs text-gray-500 font-bold">إجمالي السلة <span class="text-amber-700">(+ 5 ريال توصيل)</span></div>
+        <div class="flex items-baseline gap-2">
+          <span id="cartTotalDisplay" class="text-lg font-black text-amber-950">0 ريال</span>
+          <span id="cartCountDisplay" class="text-xs font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">0 أصناف</span>
+        </div>
+      </div>
+      <button onclick="openCheckoutModal()" id="proceedOrderBtn" disabled class="bg-amber-800 disabled:bg-gray-300 disabled:text-gray-500 hover:bg-amber-700 text-white font-extrabold px-5 py-3 rounded-2xl text-sm shadow-lg transition flex items-center gap-2">
+        <span>مراجعة وتأكيد الطلب</span>
+        <span>⬅️</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= النوافذ المنبثقة ================= -->
+
+  <!-- 1. نافذة تسجيل بيانات العميل (تجميد الخلفية) -->
+  <div id="userModal" class="hidden fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-2 border-amber-300 space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-16 h-16 mx-auto bg-amber-100 rounded-2xl flex items-center justify-center border-2 border-amber-500 shadow">
+          <span class="text-3xl">🏺</span>
+        </div>
+        <h2 class="text-xl font-black text-amber-950">أهلاً بك في مطعم الفول التراثي</h2>
+        <p class="text-xs text-gray-600 font-semibold">أدخل بياناتك مرة واحدة لتسهيل التوصيل وحفظ سجل طلباتك</p>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-extrabold text-amber-950 mb-1">الاسم الكريم *</label>
+          <input id="custNameInput" type="text" placeholder="اكتب اسمك هنا" class="w-full border-2 border-amber-200 focus:border-amber-700 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-amber-950 mb-1">رقم الجوال *</label>
+          <input id="custPhoneInput" type="tel" placeholder="05XXXXXXXX" class="w-full border-2 border-amber-200 focus:border-amber-700 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none text-left" dir="ltr" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-amber-950 mb-1">اسم المحل / الموقع القريب</label>
+          <input id="custShopInput" type="text" placeholder="مثال: بقالة البركة / ورشة الأمل" class="w-full border-2 border-amber-200 focus:border-amber-700 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none" />
+        </div>
+      </div>
+      <button onclick="saveCustomerInfo()" class="w-full heritage-bg text-white font-black py-3 rounded-2xl text-sm shadow-lg hover:opacity-95">
+        حفظ والبدء بالطلب ✅
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. نافذة مراجعة وتأكيد الطلب مرتين + إرسال المناديب المتسلسل -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl border-2 border-amber-300 overflow-hidden">
+      <div class="heritage-bg text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-black text-base">🧾 مراجعة وتأكيد الطلب</h3>
+        <button onclick="closeModal('checkoutModal')" class="text-amber-200 hover:text-white font-bold text-lg">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3 flex-1">
+        <!-- بيانات العميل -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs space-y-1">
+          <div class="font-extrabold text-amber-950">بيانات التوصيل:</div>
+          <div>الاسم: <strong id="chkName"></strong> | الجوال: <strong id="chkPhone"></strong></div>
+          <div>المحل: <strong id="chkShop"></strong></div>
+        </div>
+
+        <!-- قائمة الأصناف المختارة -->
+        <div id="checkoutItemsList" class="divide-y divide-gray-100 border border-gray-200 rounded-2xl px-3 bg-white"></div>
+
+        <!-- ملاحظات إضافية -->
+        <div>
+          <label class="block text-xs font-extrabold text-gray-700 mb-1">ملاحظات على الطلب (اختياري)</label>
+          <input id="orderNotesInput" type="text" placeholder="مثال: بدون شطة، زيادة خبز..." class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-semibold outline-none focus:border-amber-700" />
+        </div>
+
+        <!-- ملخص الفاتورة -->
+        <div class="bg-amber-950 text-amber-50 rounded-2xl p-3 space-y-1.5 text-xs">
+          <div class="flex justify-between"><span>مجموع الأصناف:</span><strong id="chkSubtotal">0 ريال</strong></div>
+          <div class="flex justify-between text-amber-300"><span>رسوم التوصيل الثابتة:</span><strong>5 ريال</strong></div>
+          <div class="border-t border-amber-700 pt-1.5 flex justify-between text-base font-black text-white">
+            <span>الإجمالي النهائي:</span><span id="chkFinalTotal">5 ريال</span>
+          </div>
+        </div>
+
+        <!-- قسم أزرار التأكيد مرتين -->
+        <div id="doubleConfirmSection" class="space-y-2 pt-1">
+          <button id="confirmStep1Btn" onclick="handleConfirmStep1()" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-black py-3 rounded-2xl text-sm shadow">
+            1️⃣ تأكيد الطلب (الخطوة الأولى)
+          </button>
+          <button id="confirmStep2Btn" onclick="handleConfirmStep2()" class="hidden w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3.5 rounded-2xl text-sm shadow-lg animate-bounce">
+            2️⃣ اضغط هنا للتأكيد النهائي واعتماد الطلب ✅
+          </button>
+        </div>
+
+        <!-- قسم الإرسال المتسلسل للمندوب 1 ثم المندوب 2 بعد الاعتماد -->
+        <div id="dispatchSequentialBox" class="hidden bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-3.5 text-center space-y-2.5">
+          <div class="text-emerald-900 font-black text-sm">🎉 تم اعتماد طلبك وحفظه في السجل!</div>
+          <p id="dispatchInstruction" class="text-xs text-emerald-800 font-bold">اضغط الزر أدناه لإرسال الطلب إلى المندوب 1 (فارس) عبر واتساب، ثم عد للتطبيق لإرساله للمندوب 2:</p>
+          <button id="sequentialCourierBtn" onclick="handleSequentialCourierSend()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-2xl text-sm shadow-lg flex items-center justify-center gap-2">
+            <span>📲 إرسال إلى المندوب 1 (فارس)</span>
+          </button>
+          <div id="allCouriersDoneMsg" class="hidden text-xs font-extrabold text-emerald-700 bg-white py-2 px-3 rounded-xl border border-emerald-200">
+            ✅ تم إرسال الطلب إلى المندوب 1 (فارس) والمندوب 2 (شاذلي) بنجاح!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. نافذة سجل الطلبات (للزبون مع حالة الدفع وأعد الطلب) -->
+  <div id="historyModal" class="hidden fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border-2 border-amber-300 overflow-hidden">
+      <div class="heritage-bg text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="font-black text-base">📋 سجل طلباتي وحالة الحساب</h3>
+          <p class="text-[11px] text-amber-200">اضغط على أي طلب لمعاينته أو اضغط "أعد الطلب"</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="syncFromCloud(true)" title="تحديث الحالة" class="bg-amber-800 hover:bg-amber-700 text-xs px-2.5 py-1 rounded-xl font-bold">🔄 تحديث</button>
+          <button onclick="closeModal('historyModal')" class="text-amber-200 hover:text-white font-bold text-lg">✕</button>
+        </div>
+      </div>
+      <div id="customerHistoryList" class="p-3 overflow-y-auto space-y-2.5 flex-1 bg-amber-50/40"></div>
+    </div>
+  </div>
+
+  <!-- 4. نافذة معاينة تفاصيل طلب سابق -->
+  <div id="orderDetailModal" class="hidden fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-4 shadow-2xl border-2 border-amber-400 space-y-3">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-black text-base text-amber-950">تفاصيل الطلب #<span id="detailOrderId"></span></h3>
+        <button onclick="closeModal('orderDetailModal')" class="text-gray-500 font-bold text-lg">✕</button>
+      </div>
+      <div id="detailOrderContent" class="space-y-2 text-xs"></div>
+      <button id="detailReorderBtn" class="w-full heritage-bg text-white font-black py-3 rounded-2xl text-sm shadow">
+        🔄 أعد الطلب (تعبئة السلة والانتقال للتأكيد)
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. نافذة لوحة الإدارة (تسجيل الدخول بالاسم والهاتف + بيانات الدخول) -->
+  <div id="adminModal" class="hidden fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border-2 border-amber-400 overflow-hidden">
+      <div class="heritage-bg text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-black text-base">⚙️ إدارة مطعم الفول التراثي</h3>
+        <button onclick="closeModal('adminModal')" class="text-amber-200 hover:text-white font-bold text-lg">✕</button>
+      </div>
+
+      <!-- شاشة دخول الإدارة -->
+      <div id="adminLoginView" class="p-5 space-y-3 overflow-y-auto">
+        <p class="text-xs text-gray-600 font-bold text-center">يرجى إدخال اسم المسؤول ورقم هاتفه وبيانات الدخول الإدارية</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-amber-950 mb-1">اسم الإداري / الموظف *</label>
+            <input id="adminStaffName" type="text" placeholder="مثال: فارس / شاذلي" class="w-full border-2 border-amber-200 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-amber-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-amber-950 mb-1">رقم الهاتف *</label>
+            <input id="adminStaffPhone" type="tel" oninput="autoIdentifyAdminCourier(this.value)" placeholder="05XXXXXXXX" class="w-full border-2 border-amber-200 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-amber-700 text-left" dir="ltr" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-amber-950 mb-1">اسم المستخدم *</label>
+            <input id="adminUserInput" type="text" placeholder="HSH" class="w-full border-2 border-amber-200 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-amber-700 text-left" dir="ltr" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-amber-950 mb-1">كلمة المرور *</label>
+            <input id="adminPassInput" type="password" placeholder="••••••" class="w-full border-2 border-amber-200 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-amber-700 text-left" dir="ltr" />
+          </div>
+        </div>
+        <div id="adminIdentifiedBanner" class="hidden bg-emerald-50 border border-emerald-300 text-emerald-800 px-3 py-2 rounded-xl text-xs font-extrabold text-center"></div>
+        <button onclick="loginAdmin()" class="w-full heritage-bg text-white font-black py-3 rounded-2xl text-sm shadow-lg">
+          دخول لوحة الإدارة 🔓
+        </button>
+      </div>
+
+      <!-- محتوى لوحة الإدارة بعد الدخول -->
+      <div id="adminDashboardView" class="hidden flex-1 flex flex-col overflow-hidden">
+        <div class="bg-amber-100 px-4 py-2 flex items-center justify-between text-xs border-b border-amber-200">
+          <span>المسؤول: <strong id="loggedAdminDisplay"></strong></span>
+          <button onclick="logoutAdmin()" class="text-red-700 font-extrabold underline">تسجيل خروج</button>
+        </div>
+
+        <!-- تبويبات الإدارة -->
+        <div class="flex border-b border-gray-200 bg-gray-50 text-xs font-extrabold">
+          <button onclick="switchAdminTab('orders')" id="tabAdminOrders" class="flex-1 py-2.5 bg-white text-amber-900 border-b-2 border-amber-800">📦 سجل جميع الطلبات</button>
+          <button onclick="switchAdminTab('share')" id="tabAdminShare" class="flex-1 py-2.5 text-gray-600">📲 باركود QR والمشاركة</button>
+        </div>
+
+        <!-- تبويب سجل جميع الطلبات والحساب -->
+        <div id="adminOrdersPanel" class="p-3 overflow-y-auto space-y-2.5 flex-1 bg-amber-50/30"></div>
+
+        <!-- تبويب باركود QR والمشاركة -->
+        <div id="adminSharePanel" class="hidden p-4 overflow-y-auto space-y-4 text-center flex-1">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
+            <h4 class="font-black text-amber-950 text-sm">باركود QR السريع للمحلات والزبائن</h4>
+            <p class="text-xs text-gray-600">اطبع هذا الباركود أو شارك الرابط ليفتح الزبون الموقع مباشرة</p>
+            <img id="qrCodeImg" src="" alt="QR Code" class="w-44 h-44 mx-auto rounded-xl border-4 border-white shadow-md bg-white" />
+            <div class="text-[11px] text-gray-500 break-all bg-white p-2 rounded-xl border" id="currentSiteUrlText"></div>
+            <button onclick="copySiteLink()" class="heritage-bg text-white font-bold px-4 py-2 rounded-xl text-xs shadow">
+              📋 نسخ رابط الموقع للمشاركة
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. نافذة الشرح المرئي المتحرك خطوة بخطوة -->
+  <div id="tutorialModal" class="hidden fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-2 border-amber-400 space-y-4 text-center">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">دليل الاستخدام السريع</span>
+        <button onclick="closeModal('tutorialModal')" class="text-gray-500 font-bold text-lg">✕</button>
+      </div>
+      <div id="tutorialSlideBox" class="bg-amber-50 border border-amber-200 rounded-2xl p-5 space-y-2 min-h-[180px] flex flex-col items-center justify-center">
+        <div id="tutIcon" class="text-5xl mb-1">👤</div>
+        <h4 id="tutTitle" class="text-base font-black text-amber-950">1. سجل اسمك ورقمك</h4>
+        <p id="tutDesc" class="text-xs text-gray-700 font-semibold leading-relaxed">اكتب اسمك ورقم جوالك واسم محلك مرة واحدة فقط ليصلك الطلب بسرعة.</p>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="prevTutorialStep()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-extrabold">السابق</button>
+        <div id="tutDots" class="flex gap-1.5"></div>
+        <button onclick="nextTutorialStep()" id="tutNextBtn" class="px-4 py-2 rounded-xl heritage-bg text-white text-xs font-extrabold">التالي</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= قاعدة بيانات المنيو المعتمدة =================
+    const MENU_ITEMS = [
+      // فطور وأطباق رئيسية (تقديم أصناف الحجر وإضافة مغش)
+      { id: 'f1', name: 'فول حجر (مغش)', category: 'الفول والقلابة', price: 8, featured: true },
+      { id: 'f2', name: 'قلابة حجر (مغش)', category: 'الفول والقلابة', price: 9, featured: true },
+      { id: 'f3', name: 'فول جرة عادي', category: 'الفول والقلابة', price: 6 },
+      { id: 'f4', name: 'فول جرة بالسمن البلدي', category: 'الفول والقلابة', price: 8 },
+      { id: 'f5', name: 'قلابة عادي', category: 'الفول والقلابة', price: 7 },
+      { id: 'f6', name: 'قلابة بالتونة', category: 'الفول والقلابة', price: 10 },
+      { id: 'f7', name: 'مشكل حجر (مغش)', category: 'الفول والقلابة', price: 10, featured: true },
+      { id: 'f8', name: 'مشكل عادي', category: 'الفول والقلابة', price: 8 },
+      { id: 'f9', name: 'عدس حجر (مغش)', category: 'الفول والقلابة', price: 8, featured: true },
+      { id: 'f10', name: 'عدس عادي', category: 'الفول والقلابة', price: 6 },
+
+      // الإدامات والبيض
+      { id: 'e1', name: 'فاصوليا حجر (مغش)', category: 'الإدامات والبيض', price: 9, featured: true },
+      { id: 'e2', name: 'فاصوليا عادي', category: 'الإدامات والبيض', price: 7 },
+      { id: 'e3', name: 'فاصوليا بالتونة', category: 'الإدامات والبيض', price: 10 },
+      { id: 'e4', name: 'بازلاء حجر (مغش)', category: 'الإدامات والبيض', price: 9, featured: true },
+      { id: 'e5', name: 'بازلاء بالتونة', category: 'الإدامات والبيض', price: 10 },
+      { id: 'e6', name: 'شكشوكة حجر (مغش)', category: 'الإدامات والبيض', price: 9, featured: true },
+      { id: 'e7', name: 'شكشوكة عادي', category: 'الإدامات والبيض', price: 7 },
+      { id: 'e8', name: 'شكشوكة عدني', category: 'الإدامات والبيض', price: 8 },
+      { id: 'e9', name: 'بيض مقلي / عيون', category: 'الإدامات والبيض', price: 6 },
+      { id: 'e10', name: 'كبدة حجر (مغش)', category: 'الإدامات والبيض', price: 16, featured: true },
+      { id: 'e11', name: 'كبدة صاج', category: 'الإدامات والبيض', price: 14 },
+      { id: 'e12', name: 'مقلقل لحم حجر (مغش)', category: 'الإدامات والبيض', price: 18, featured: true },
+      { id: 'e13', name: 'تونة حجر (مغش)', category: 'الإدامات والبيض', price: 10, featured: true },
+
+      // المعصوب والعريكة (مع نقل الزبيدي هنا)
+      { id: 'm1', name: 'زبيدي', category: 'المعصوب والعريكة', price: 10 },
+      { id: 'm2', name: 'معصوب ملكي', category: 'المعصوب والعريكة', price: 12 },
+      { id: 'm3', name: 'معصوب قشطة وعسل', category: 'المعصوب والعريكة', price: 10 },
+      { id: 'm4', name: 'معصوب سمن وعسل', category: 'المعصوب والعريكة', price: 9 },
+      { id: 'm5', name: 'معصوب عادي', category: 'المعصوب والعريكة', price: 7 },
+      { id: 'm6', name: 'عريكة ملكي', category: 'المعصوب والعريكة', price: 14 },
+      { id: 'm7', name: 'عريكة قشطة وعسل', category: 'المعصوب والعريكة', price: 11 },
+      { id: 'm8', name: 'عريكة سمن وعسل', category: 'المعصوب والعريكة', price: 10 },
+
+      // المطبق والخبز
+      { id: 'b1', name: 'مطبق مالح', category: 'المطبق والخبز', price: 6 },
+      { id: 'b2', name: 'مطبق حلو بالموز', category: 'المطبق والخبز', price: 7 },
+      { id: 'b3', name: 'مطبق جبن سائل', category: 'المطبق والخبز', price: 7 },
+      { id: 'b4', name: 'مطبق جبن شيدر', category: 'المطبق والخبز', price: 8 },
+      { id: 'b5', name: 'مطبق تونة', category: 'المطبق والخبز', price: 8 },
+      { id: 'b6', name: 'تميس عادي', category: 'المطبق والخبز', price: 2 },
+      { id: 'b7', name: 'تميس سمن', category: 'المطبق والخبز', price: 3 },
+      { id: 'b8', name: 'تميس بالجبن', category: 'المطبق والخبز', price: 5 },
+      { id: 'b9', name: 'تميس بسكوت', category: 'المطبق والخبز', price: 4 },
+
+      // المشروبات (برادات في الصف العلوي + أكواب في الأسفل)
+      { id: 'd1', name: 'براد شاي أحمر (كبير)', category: 'المشروبات', subType: 'teapot', price: 5 },
+      { id: 'd2', name: 'براد شاي أحمر (صغير)', category: 'المشروبات', subType: 'teapot', price: 3 },
+      { id: 'd3', name: 'براد شاي عدني', category: 'المشروبات', subType: 'teapot', price: 6 },
+      { id: 'd4', name: 'براد شاي حليب', category: 'المشروبات', subType: 'teapot', price: 5 },
+      { id: 'd5', name: 'كوب شاي أحمر', category: 'المشروبات', subType: 'cup', price: 2 },
+      { id: 'd6', name: 'كوب شاي عدني', category: 'المشروبات', subType: 'cup', price: 3 },
+      { id: 'd7', name: 'كوب شاي حليب', category: 'المشروبات', subType: 'cup', price: 2 },
+      { id: 'd8', name: 'عصير ربيع / كوكتيل', category: 'المشروبات', subType: 'cup', price: 3 },
+      { id: 'd9', name: 'مياه معدنية', category: 'المشروبات', subType: 'cup', price: 1 }
+    ];
+
+    const COURIERS = {
+      courier1: { label: 'المندوب 1', name: 'فارس', phoneLocal: '0554543143', waPhone: '966554543143' },
+      courier2: { label: 'المندوب 2', name: 'شاذلي', phoneLocal: '0553102531', waPhone: '966553102531' }
+    };
+
+    const DELIVERY_FEE = 5;
+    // نقطة مزامنة سحابية خفيفة مجانية لمشاركة حالة الدفع بين الأجهزة
+    const CLOUD_BUCKET_URL = 'https://kvdb.io/A9x7TurathiFul2026Sync/orders_v1';
+
+    let state = {
+      selectedCategory: 'الكل',
+      cart: {},
+      customer: JSON.parse(localStorage.getItem('tf_customer') || 'null'),
+      orders: JSON.parse(localStorage.getItem('tf_orders') || '[]'),
+      adminSession: JSON.parse(localStorage.getItem('tf_admin_session') || 'null'),
+      currentConfirmedOrder: null,
+      sequentialStep: 1, // 1 = فارس، 2 = شاذلي، 3 = مكتمل
+      tutorialStep: 0
+    };
+
+    // ================= إدارة تجميد الخلفية عند فتح النوافذ =================
+    function syncBackgroundScrollLock() {
+      const modals = ['userModal', 'checkoutModal', 'historyModal', 'orderDetailModal', 'adminModal', 'tutorialModal'];
+      const anyOpen = modals.some(id => !document.getElementById(id).classList.contains('hidden'));
+      if (anyOpen) {
+        document.body.classList.add('modal-locked');
+      } else {
+        document.body.classList.remove('modal-locked');
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      syncBackgroundScrollLock();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      syncBackgroundScrollLock();
+    }
+
+    // ================= التعريف التلقائي للمناديب =================
+    function getCourierNameByPhone(phone) {
+      const clean = (phone || '').replace(/\D/g, '');
+      if (clean.endsWith('554543143')) return 'فارس';
+      if (clean.endsWith('553102531')) return 'شاذلي';
+      return '';
+    }
+
+    // ================= المزامنة السحابية لحالة الدفع والطلبات =================
+    async function pushOrdersToCloud() {
+      localStorage.setItem('tf_orders', JSON.stringify(state.orders));
+      try {
+        await fetch(CLOUD_BUCKET_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.orders)
+        });
+      } catch (e) { /* يعمل محلياً بسلاسة في حال عدم توفر الشبكة */ }
+    }
+
+    async function syncFromCloud(showAlert = false) {
+      try {
+        const res = await fetch(CLOUD_BUCKET_URL);
+        if (res.ok) {
+          const cloudOrders = await res.json();
+          if (Array.isArray(cloudOrders)) {
+            // دمج الطلبات السحابية مع المحلية حسب رقم الطلب
+            const map = new Map();
+            state.orders.forEach(o => map.set(o.id, o));
+            cloudOrders.forEach(o => map.set(o.id, o));
+            state.orders = Array.from(map.values()).sort((a, b) => b.timestamp - a.timestamp);
+            localStorage.setItem('tf_orders', JSON.stringify(state.orders));
+            updateHistoryBadge();
+            if (!document.getElementById('historyModal').classList.contains('hidden')) renderCustomerHistory();
+            if (!document.getElementById('adminModal').classList.contains('hidden')) renderAdminOrders();
+            if (showAlert) alert('تم تحديث حالة الطلبات والحساب بنجاح ✅');
+          }
+        }
+      } catch (e) {
+        if (showAlert) alert('تم التحديث من الذاكرة المحلية.');
+      }
+    }
+
+    // ================= التهيئة عند التشغيل =================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategories();
+      renderMenu();
+      updateCustomerHeader();
+      updateCartUI();
+      updateHistoryBadge();
+
+      if (!state.customer || !state.customer.name || !state.customer.phone) {
+        openUserModal();
+      }
+      syncFromCloud(false);
+      setInterval(() => syncFromCloud(false), 15000);
+    });
+
+    // ================= بيانات العميل =================
+    function openUserModal() {
+      if (state.customer) {
+        document.getElementById('custNameInput').value = state.customer.name || '';
+        document.getElementById('custPhoneInput').value = state.customer.phone || '';
+        document.getElementById('custShopInput').value = state.customer.shop || '';
+      }
+      openModal('userModal');
+    }
+
+    function saveCustomerInfo() {
+      const name = document.getElementById('custNameInput').value.trim();
+      const phone = document.getElementById('custPhoneInput').value.trim();
+      const shop = document.getElementById('custShopInput').value.trim();
+      if (!name || !phone) {
+        alert('يرجى إدخال الاسم ورقم الجوال للمتابعة.');
+        return;
+      }
+      state.customer = { name, phone, shop };
+      localStorage.setItem('tf_customer', JSON.stringify(state.customer));
+      updateCustomerHeader();
+      closeModal('userModal');
+    }
+
+    function updateCustomerHeader() {
+      document.getElementById('headerCustomerName').textContent = state.customer?.name || 'زائر';
+      document.getElementById('headerCustomerShop').textContent = state.customer?.shop || 'موقع غير محدد';
+    }
+
+    // ================= عرض الأقسام والمنيو =================
+    function renderCategories() {
+      const cats = ['الكل', 'الفول والقلابة', 'الإدامات والبيض', 'المعصوب والعريكة', 'المطبق والخبز', 'المشروبات'];
+      const bar = document.getElementById('categoriesBar');
+      bar.innerHTML = cats.map(cat => {
+        const active = state.selectedCategory === cat;
+        return `<button onclick="selectCategory('${cat}')" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap transition ${
+          active ? 'heritage-bg text-white shadow-md' : 'bg-white text-amber-950 border border-amber-200 hover:bg-amber-50'
+        }">${cat}</button>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      state.selectedCategory = cat;
+      renderCategories();
+      renderMenu();
+    }
+
+    function renderMenu(filterText = '') {
+      const menuGrid = document.getElementById('menuGrid');
+      const drinksSplit = document.getElementById('drinksSplitContainer');
+      const teapotsGrid = document.getElementById('teapotsGrid');
+      const cupsGrid = document.getElementById('cupsGrid');
+
+      const query = filterText.trim().toLowerCase();
+
+      if (state.selectedCategory === 'المشروبات' && !query) {
+        menuGrid.classList.add('hidden');
+        drinksSplit.classList.remove('hidden');
+        const drinks = MENU_ITEMS.filter(i => i.category === 'المشروبات');
+        teapotsGrid.innerHTML = drinks.filter(i => i.subType === 'teapot').map(renderItemCard).join('');
+        cupsGrid.innerHTML = drinks.filter(i => i.subType === 'cup').map(renderItemCard).join('');
+        return;
+      }
+
+      drinksSplit.classList.add('hidden');
+      menuGrid.classList.remove('hidden');
+
+      let items = MENU_ITEMS;
+      if (state.selectedCategory !== 'الكل') {
+        items = items.filter(i => i.category === state.selectedCategory);
+      }
+      if (query) {
+        items = items.filter(i => i.name.toLowerCase().includes(query) || i.category.toLowerCase().includes(query));
+      }
+
+      // تقديم أصناف الحجر (مغش) في أعلى القائمة دائماً
+      items = [...items].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+
+      menuGrid.innerHTML = items.length
+        ? items.map(renderItemCard).join('')
+        : `<div class="col-span-full text-center py-8 text-gray-500 font-bold text-sm">لا توجد أصناف مطابقة لبحثك</div>`;
+    }
+
+    function renderItemCard(item) {
+      const qty = state.cart[item.id] || 0;
+      return `
+        <div class="heritage-card rounded-2xl p-3 flex items-center justify-between gap-2 transition ${qty > 0 ? 'ring-2 ring-amber-600 bg-amber-50/40' : ''}">
+          <div class="space-y-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h4 class="font-extrabold text-sm text-amber-950">${item.name}</h4>
+              ${item.featured ? '<span class="text-[10px] bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded-md font-bold">مغش مميز</span>' : ''}
+            </div>
+            <div class="text-xs font-black text-amber-700">${item.price} ريال</div>
+          </div>
+          <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 rounded-xl p-1">
+            <button onclick="updateQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white text-amber-900 font-black shadow-sm hover:bg-amber-100">-</button>
+            <span class="w-6 text-center text-xs font-black text-amber-950">${qty}</span>
+            <button onclick="updateQty('${item.id}', 1)" class="w-7 h-7 rounded-lg heritage-bg text-white font-black shadow-sm">+</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateQty(id, delta) {
+      const next = (state.cart[id] || 0) + delta;
+      if (next <= 0) delete state.cart[id];
+      else state.cart[id] = next;
+      renderMenu(document.getElementById('searchInput').value);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      let subtotal = 0;
+      let count = 0;
+      for (const [id, qty] of Object.entries(state.cart)) {
+        const item = MENU_ITEMS.find(i => i.id === id);
+        if (item) {
+          subtotal += item.price * qty;
+          count += qty;
+        }
+      }
+      const total = count > 0 ? subtotal + DELIVERY_FEE : 0;
+      document.getElementById('cartTotalDisplay').textContent = `${total} ريال`;
+      document.getElementById('cartCountDisplay').textContent = `${count} أصناف`;
+      document.getElementById('proceedOrderBtn').disabled = count === 0;
+    }
+
+    // ================= البحث الفوري والطلب بالصوت =================
+    function handleSearchInput(val) {
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const sugBox = document.getElementById('searchSuggestions');
+      clearBtn.classList.toggle('hidden', !val);
+      renderMenu(val);
+
+      if (!val.trim()) {
+        sugBox.classList.add('hidden');
+        return;
+      }
+      const matches = MENU_ITEMS.filter(i => i.name.includes(val.trim())).slice(0, 5);
+      if (matches.length) {
+        sugBox.innerHTML = matches.map(m => `
+          <div onclick="pickSuggestion('${m.id}', '${m.name}')" class="px-3.5 py-2 text-xs font-bold hover:bg-amber-50 cursor-pointer flex justify-between">
+            <span>${m.name}</span>
+            <span class="text-amber-700">${m.price} ريال (+1)</span>
+          </div>
+        `).join('');
+        sugBox.classList.remove('hidden');
+      } else {
+        sugBox.classList.add('hidden');
+      }
+    }
+
+    function pickSuggestion(id, name) {
+      updateQty(id, 1);
+      document.getElementById('searchSuggestions').classList.add('hidden');
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('searchSuggestions').classList.add('hidden');
+      renderMenu('');
+    }
+
+    let recognition = null;
+    function startVoiceOrder() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('متصفحك لا يدعم الإدخال الصوتي المباشر، يمكنك الكتابة في خانة البحث.');
+        return;
+      }
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ar-SA';
+      document.getElementById('voiceStatusBanner').classList.remove('hidden');
+      document.getElementById('voiceStatusText').textContent = '🎙️ تحدث الآن باسم الصنف (مثال: فول حجر، معصوب ملكي)...';
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('searchInput').value = transcript;
+        handleSearchInput(transcript);
+        document.getElementById('voiceStatusText').textContent = `سمعت: "${transcript}"`;
+        setTimeout(() => document.getElementById('voiceStatusBanner').classList.add('hidden'), 2500);
+      };
+      recognition.onerror = () => {
+        document.getElementById('voiceStatusBanner').classList.add('hidden');
+      };
+      recognition.start();
+    }
+
+    function stopVoiceOrder() {
+      if (recognition) recognition.stop();
+      document.getElementById('voiceStatusBanner').classList.add('hidden');
+    }
+
+    // ================= مراجعة وتأكيد الطلب مرتين + الإرسال المتسلسل =================
+    function openCheckoutModal() {
+      if (!state.customer || !state.customer.name) {
+        openUserModal();
+        return;
+      }
+      document.getElementById('chkName').textContent = state.customer.name;
+      document.getElementById('chkPhone').textContent = state.customer.phone;
+      document.getElementById('chkShop').textContent = state.customer.shop || 'غير محدد';
+
+      let subtotal = 0;
+      const listHtml = Object.entries(state.cart).map(([id, qty]) => {
+        const item = MENU_ITEMS.find(i => i.id === id);
+        if (!item) return '';
+        const lineTotal = item.price * qty;
+        subtotal += lineTotal;
+        return `
+          <div class="py-2 flex items-center justify-between text-xs">
+            <div>
+              <span class="font-extrabold text-amber-950">${item.name}</span>
+              <span class="text-gray-500 mr-1">× ${qty}</span>
+            </div>
+            <span class="font-black text-amber-800">${lineTotal} ريال</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('checkoutItemsList').innerHTML = listHtml;
+      document.getElementById('chkSubtotal').textContent = `${subtotal} ريال`;
+      document.getElementById('chkFinalTotal').textContent = `${subtotal + DELIVERY_FEE} ريال`;
+
+      // إعادة ضبط خطوات التأكيد
+      document.getElementById('doubleConfirmSection').classList.remove('hidden');
+      document.getElementById('confirmStep1Btn').classList.remove('hidden');
+      document.getElementById('confirmStep2Btn').classList.add('hidden');
+      document.getElementById('dispatchSequentialBox').classList.add('hidden');
+
+      openModal('checkoutModal');
+    }
+
+    function handleConfirmStep1() {
+      document.getElementById('confirmStep1Btn').classList.add('hidden');
+      document.getElementById('confirmStep2Btn').classList.remove('hidden');
+    }
+
+    async function handleConfirmStep2() {
+      const itemsList = [];
+      let subtotal = 0;
+      for (const [id, qty] of Object.entries(state.cart)) {
+        const item = MENU_ITEMS.find(i => i.id === id);
+        if (item) {
+          itemsList.push({ id: item.id, name: item.name, price: item.price, qty });
+          subtotal += item.price * qty;
+        }
+      }
+
+      const newOrder = {
+        id: Math.floor(1000 + Math.random() * 9000),
+        timestamp: Date.now(),
+        dateStr: new Date().toLocaleString('ar-SA', { dateStyle: 'short', timeStyle: 'short' }),
+        customerName: state.customer.name,
+        customerPhone: state.customer.phone,
+        customerShop: state.customer.shop || 'غير محدد',
+        notes: document.getElementById('orderNotesInput').value.trim(),
+        items: itemsList,
+        subtotal,
+        deliveryFee: DELIVERY_FEE,
+        total: subtotal + DELIVERY_FEE,
+        paymentStatus: 'unpaid', // لم يتم الحساب بعد
+        courierName: 'بانتظار التعيين (فارس / شاذلي)'
+      };
+
+      state.orders.unshift(newOrder);
+      state.currentConfirmedOrder = newOrder;
+      state.sequentialStep = 1;
+
+      // تفريغ السلة
+      state.cart = {};
+      updateCartUI();
+      renderMenu(document.getElementById('searchInput').value);
+      updateHistoryBadge();
+
+      await pushOrdersToCloud();
+
+      // إظهار زر الإرسال المتسلسل للمندوب 1 (فارس) أولاً
+      document.getElementById('doubleConfirmSection').classList.add('hidden');
+      document.getElementById('dispatchSequentialBox').classList.remove('hidden');
+      document.getElementById('allCouriersDoneMsg').classList.add('hidden');
+      updateSequentialButtonUI();
+    }
+
+    function updateSequentialButtonUI() {
+      const btn = document.getElementById('sequentialCourierBtn');
+      const inst = document.getElementById('dispatchInstruction');
+      if (state.sequentialStep === 1) {
+        btn.classList.remove('hidden');
+        btn.innerHTML = `<span>📲 إرسال إلى المندوب 1 (فارس)</span>`;
+        inst.textContent = 'الخطوة 1: اضغط لإرسال الطلب إلى المندوب 1 (فارس)، ثم عد للتطبيق ليظهر زر المندوب 2:';
+      } else if (state.sequentialStep === 2) {
+        btn.classList.remove('hidden');
+        btn.className = 'w-full bg-blue-700 hover:bg-blue-800 text-white font-black py-3.5 rounded-2xl text-sm shadow-lg flex items-center justify-center gap-2';
+        btn.innerHTML = `<span>📲 إرسال وتأكيد للمندوب 2 (شاذلي)</span>`;
+        inst.textContent = 'الخطوة 2: تم إرسال الطلب لـ فارس! الآن اضغط لإرسال نسخة التأكيد إلى المندوب 2 (شاذلي):';
+      } else {
+        btn.classList.add('hidden');
+        inst.textContent = 'اكتمل الإرسال لكلا المندوبين بنجاح!';
+        document.getElementById('allCouriersDoneMsg').classList.remove('hidden');
+      }
+    }
+
+    function buildWhatsAppMessage(order, courierLabel) {
+      const lines = order.items.map(i => `• ${i.name} (${i.qty}) = ${i.price * i.qty} ريال`).join('\n');
+      return `*طلب جديد - مطعم الفول التراثي*\n` +
+             `رقم الطلب: #${order.id}\n` +
+             `موجه إلى: ${courierLabel}\n` +
+             `--------------------\n` +
+             `العميل: ${order.customerName}\n` +
+             `الجوال: ${order.customerPhone}\n` +
+             `المحل: ${order.customerShop}\n` +
+             `--------------------\n` +
+             `${lines}\n` +
+             `--------------------\n` +
+             `التوصيل: ${order.deliveryFee} ريال\n` +
+             `*الإجمالي: ${order.total} ريال*\n` +
+             (order.notes ? `ملاحظات: ${order.notes}\n` : '') +
+             `حالة الحساب: لم يتم الحساب بعد`;
+    }
+
+    function handleSequentialCourierSend() {
+      const order = state.currentConfirmedOrder;
+      if (!order) return;
+
+      if (state.sequentialStep === 1) {
+        const msg = encodeURIComponent(buildWhatsAppMessage(order, 'المندوب 1 (فارس)'));
+        window.open(`https://wa.me/${COURIERS.courier1.waPhone}?text=${msg}`, '_blank');
+        // تحديث الزر فوراً ليكون جاهزاً عند عودة المستخدم للتطبيق
+        state.sequentialStep = 2;
+        updateSequentialButtonUI();
+      } else if (state.sequentialStep === 2) {
+        const msg = encodeURIComponent(buildWhatsAppMessage(order, 'المندوب 2 (شاذلي)'));
+        window.open(`https://wa.me/${COURIERS.courier2.waPhone}?text=${msg}`, '_blank');
+        state.sequentialStep = 3;
+        updateSequentialButtonUI();
+      }
+    }
+
+    // ================= سجل الطلبات وميزة أعد الطلب =================
+    function updateHistoryBadge() {
+      const myOrders = getCustomerOrders();
+      document.getElementById('historyCountBadge').textContent = myOrders.length;
+    }
+
+    function getCustomerOrders() {
+      if (!state.customer?.phone) return state.orders;
+      return state.orders.filter(o => o.customerPhone === state.customer.phone);
+    }
+
+    function openHistoryModal() {
+      syncFromCloud(false);
+      renderCustomerHistory();
+      openModal('historyModal');
+    }
+
+    function renderCustomerHistory() {
+      const container = document.getElementById('customerHistoryList');
+      const myOrders = getCustomerOrders();
+
+      if (!myOrders.length) {
+        container.innerHTML = `<div class="text-center py-10 text-gray-500 text-xs font-bold">لا توجد طلبات مسجلة في سجلك حتى الآن.</div>`;
+        return;
+      }
+
+      container.innerHTML = myOrders.map(order => {
+        const isPaid = order.paymentStatus === 'paid';
+        const paymentBadge = isPaid
+          ? `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-lg font-extrabold text-[11px]">✅ تم الحساب</span>`
+          : `<span class="bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-lg font-extrabold text-[11px]">⏳ لم يتم الحساب بعد - طلب من المندوب الحساب</span>`;
+
+        const summaryText = order.items.map(i => `${i.name} (${i.qty})`).join('، ');
+
+        return `
+          <div class="bg-white border border-amber-200 rounded-2xl p-3 shadow-sm space-y-2">
+            <div onclick="openOrderDetail(${order.id})" class="cursor-pointer space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-xs text-amber-950">طلب #${order.id}</span>
+                <span class="text-[11px] text-gray-500 font-semibold">${order.dateStr}</span>
+              </div>
+              <p class="text-xs text-gray-700 font-semibold line-clamp-2">${summaryText}</p>
+              <div class="flex items-center justify-between text-xs pt-1">
+                <span class="font-black text-amber-800">الإجمالي: ${order.total} ريال</span>
+                <span class="text-[11px] text-gray-600 font-bold">المندوب: ${order.courierName || 'فارس / شاذلي'}</span>
+              </div>
+              <div class="pt-1">${paymentBadge}</div>
+            </div>
+            <div class="pt-1 border-t border-gray-100 flex gap-2">
+              <button onclick="openOrderDetail(${order.id})" class="flex-1 bg-amber-50 hover:bg-amber-100 text-amber-950 font-extrabold py-2 rounded-xl text-xs border border-amber-200">
+                👁️ معاينة الطلب
+              </button>
+              <button onclick="reorderItems(${order.id})" class="flex-1 heritage-bg text-white font-extrabold py-2 rounded-xl text-xs shadow">
+                🔄 أعد الطلب
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openOrderDetail(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      document.getElementById('detailOrderId').textContent = order.id;
+      const isPaid = order.paymentStatus === 'paid';
+      document.getElementById('detailOrderContent').innerHTML = `
+        <div class="bg-amber-50 p-2.5 rounded-xl space-y-1">
+          <div>التاريخ: <strong>${order.dateStr}</strong></div>
+          <div>المندوب: <strong>${order.courierName || 'غير محدد'}</strong></div>
+          <div>حالة الحساب: <strong>${isPaid ? 'تم الحساب ✅' : 'لم يتم الحساب بعد - طلب من المندوب الحساب'}</strong></div>
+        </div>
+        <div class="divide-y border rounded-xl px-2.5">
+          ${order.items.map(i => `<div class="py-1.5 flex justify-between"><span>${i.name} × ${i.qty}</span><strong>${i.price * i.qty} ريال</strong></div>`).join('')}
+        </div>
+        <div class="flex justify-between font-black text-sm pt-1 text-amber-950">
+          <span>الإجمالي شامل التوصيل:</span><span>${order.total} ريال</span>
+        </div>
+      `;
+      document.getElementById('detailReorderBtn').onclick = () => reorderItems(order.id);
+      openModal('orderDetailModal');
+    }
+
+    function reorderItems(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      state.cart = {};
+      order.items.forEach(i => {
+        if (MENU_ITEMS.some(m => m.id === i.id)) {
+          state.cart[i.id] = i.qty;
+        }
+      });
+      updateCartUI();
+      renderMenu(document.getElementById('searchInput').value);
+      closeModal('orderDetailModal');
+      closeModal('historyModal');
+      openCheckoutModal();
+    }
+
+    // ================= لوحة الإدارة وحالة الدفع المشتركة =================
+    function autoIdentifyAdminCourier(phone) {
+      const name = getCourierNameByPhone(phone);
+      const banner = document.getElementById('adminIdentifiedBanner');
+      if (name) {
+        banner.textContent = `✅ تم التعرف على هوية المندوب تلقائياً: ${name}`;
+        banner.classList.remove('hidden');
+        if (!document.getElementById('adminStaffName').value.trim()) {
+          document.getElementById('adminStaffName').value = name;
+        }
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function openAdminModal() {
+      if (state.adminSession) {
+        showAdminDashboard();
+      } else {
+        document.getElementById('adminLoginView').classList.remove('hidden');
+        document.getElementById('adminDashboardView').classList.add('hidden');
+      }
+      openModal('adminModal');
+    }
+
+    function loginAdmin() {
+      const staffName = document.getElementById('adminStaffName').value.trim();
+      const staffPhone = document.getElementById('adminStaffPhone').value.trim();
+      const user = document.getElementById('adminUserInput').value.trim();
+      const pass = document.getElementById('adminPassInput').value.trim();
+
+      if (!staffName || !staffPhone) {
+        alert('يرجى إدخال اسم المسؤول ورقم الهاتف أولاً.');
+        return;
+      }
+      if (user.toUpperCase() !== 'HSH' || pass !== '112233') {
+        alert('اسم المستخدم أو كلمة المرور غير صحيحة.');
+        return;
+      }
+
+      const detectedCourier = getCourierNameByPhone(staffPhone);
+      state.adminSession = {
+        staffName: detectedCourier || staffName,
+        staffPhone
+      };
+      localStorage.setItem('tf_admin_session', JSON.stringify(state.adminSession));
+      showAdminDashboard();
+    }
+
+    function logoutAdmin() {
+      state.adminSession = null;
+      localStorage.removeItem('tf_admin_session');
+      document.getElementById('adminLoginView').classList.remove('hidden');
+      document.getElementById('adminDashboardView').classList.add('hidden');
+    }
+
+    function showAdminDashboard() {
+      document.getElementById('adminLoginView').classList.add('hidden');
+      document.getElementById('adminDashboardView').classList.remove('hidden');
+      document.getElementById('loggedAdminDisplay').textContent = `${state.adminSession.staffName} (${state.adminSession.staffPhone})`;
+      renderAdminOrders();
+      setupShareQR();
+    }
+
+    function switchAdminTab(tab) {
+      const isOrders = tab === 'orders';
+      document.getElementById('adminOrdersPanel').classList.toggle('hidden', !isOrders);
+      document.getElementById('adminSharePanel').classList.toggle('hidden', isOrders);
+      document.getElementById('tabAdminOrders').className = isOrders
+        ? 'flex-1 py-2.5 bg-white text-amber-900 border-b-2 border-amber-800'
+        : 'flex-1 py-2.5 text-gray-600';
+      document.getElementById('tabAdminShare').className = !isOrders
+        ? 'flex-1 py-2.5 bg-white text-amber-900 border-b-2 border-amber-800'
+        : 'flex-1 py-2.5 text-gray-600';
+    }
+
+    function renderAdminOrders() {
+      const panel = document.getElementById('adminOrdersPanel');
+      if (!state.orders.length) {
+        panel.innerHTML = `<div class="text-center py-8 text-gray-500 text-xs font-bold">لا توجد طلبات مسجلة بعد.</div>`;
+        return;
+      }
+      panel.innerHTML = state.orders.map(order => {
+        const isPaid = order.paymentStatus === 'paid';
+        const itemsTxt = order.items.map(i => `${i.name} (${i.qty})`).join('، ');
+        return `
+          <div class="bg-white border border-amber-200 rounded-2xl p-3 shadow-sm space-y-2 text-xs">
+            <div class="flex items-center justify-between border-b pb-1.5">
+              <span class="font-black text-amber-950">طلب #${order.id} • ${order.customerName}</span>
+              <span class="text-[11px] text-gray-500">${order.dateStr}</span>
+            </div>
+            <div class="text-gray-600 font-semibold">📞 ${order.customerPhone} | 🏪 ${order.customerShop}</div>
+            <div class="bg-amber-50 p-2 rounded-xl text-gray-800 font-semibold">${itemsTxt}</div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span class="font-black text-amber-900 text-sm">الإجمالي: ${order.total} ريال</span>
+              <div class="flex items-center gap-1.5">
+                <label class="text-[11px] font-bold text-gray-600">المندوب:</label>
+                <select onchange="assignOrderCourier(${order.id}, this.value)" class="border border-amber-300 rounded-lg px-2 py-1 text-xs font-bold bg-white">
+                  <option value="فارس" ${order.courierName === 'فارس' ? 'selected' : ''}>فارس (المندوب 1)</option>
+                  <option value="شاذلي" ${order.courierName === 'شاذلي' ? 'selected' : ''}>شاذلي (المندوب 2)</option>
+                </select>
+              </div>
+            </div>
+            <div class="pt-1 flex items-center justify-between gap-2 border-t">
+              <span class="font-extrabold ${isPaid ? 'text-emerald-700' : 'text-amber-700'}">
+                ${isPaid ? '✅ تم الحساب' : '⏳ لم يتم الحساب بعد'}
+              </span>
+              <button onclick="toggleOrderPayment(${order.id})" class="px-3 py-1.5 rounded-xl font-extrabold text-xs shadow ${
+                isPaid ? 'bg-gray-200 text-gray-800' : 'bg-emerald-600 text-white hover:bg-emerald-700'
+              }">
+                ${isPaid ? 'إرجاع إلى: لم يتم الحساب' : 'تأكيد: تم الحساب ✅'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function toggleOrderPayment(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.paymentStatus = order.paymentStatus === 'paid' ? 'unpaid' : 'paid';
+      if (!order.courierName || order.courierName.includes('بانتظار')) {
+        order.courierName = state.adminSession?.staffName || 'فارس';
+      }
+      renderAdminOrders();
+      await pushOrdersToCloud();
+    }
+
+    async function assignOrderCourier(orderId, courierName) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.courierName = courierName;
+      await pushOrdersToCloud();
+    }
+
+    function setupShareQR() {
+      const url = window.location.href;
+      document.getElementById('currentSiteUrlText').textContent = url;
+      document.getElementById('qrCodeImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+    }
+
+    function copySiteLink() {
+      navigator.clipboard.writeText(window.location.href);
+      alert('تم نسخ رابط الموقع بنجاح! يمكنك إرساله الآن لأصحاب المحلات.');
+    }
+
+    // ================= الدليل المرئي المتحرك =================
+    const TUTORIAL_SLIDES = [
+      { icon: '👤', title: '1. سجل بياناتك مرة واحدة', desc: 'أدخل اسمك ورقم جوالك واسم محلك في البداية ليحفظها البرنامج لطلباتك القادمة.' },
+      { icon: '🍲', title: '2. اختر من الأقسام أو ابحث', desc: 'تصفح الفول الحجر (مغش)، المعصوب، أو المشروبات (البرادات في الأعلى والأكواب في الأسفل) أو اطلب بصوتك.' },
+      { icon: '📲', title: '3. أكد الطلب وأرسله للمندوبين', desc: 'راجع سلتك واضغط التأكيد مرتين، ثم أرسل الطلب للمندوب 1 (فارس) وعد للتطبيق لإرساله للمندوب 2 (شاذلي).' },
+      { icon: '📋', title: '4. تابع حسابك وأعد الطلب', desc: 'من زر "السجل" في الأعلى يمكنك متابعة حالة الحساب (تم الحساب / لم يتم الحساب بعد) أو إعادة أي طلب سابق بلمسة واحدة.' }
+    ];
+
+    function openTutorialModal() {
+      state.tutorialStep = 0;
+      renderTutorialSlide();
+      openModal('tutorialModal');
+    }
+
+    function renderTutorialSlide() {
+      const s = TUTORIAL_SLIDES[state.tutorialStep];
+      document.getElementById('tutIcon').textContent = s.icon;
+      document.getElementById('tutTitle').textContent = s.title;
+      document.getElementById('tutDesc').textContent = s.desc;
+      document.getElementById('tutDots').innerHTML = TUTORIAL_SLIDES.map((_, idx) =>
+        `<span class="w-2 h-2 rounded-full ${idx === state.tutorialStep ? 'bg-amber-800 w-4' : 'bg-amber-300'} transition-all"></span>`
+      ).join('');
+      document.getElementById('tutNextBtn').textContent = state.tutorialStep === TUTORIAL_SLIDES.length - 1 ? 'فهمت، ابدأ الآن' : 'التالي';
+    }
+
+    function nextTutorialStep() {
+      if (state.tutorialStep < TUTORIAL_SLIDES.length - 1) {
+        state.tutorialStep++;
+        renderTutorialSlide();
+      } else {
+        closeModal('tutorialModal');
+      }
+    }
+
+    function prevTutorialStep() {
+      if (state.tutorialStep > 0) {
+        state.tutorialStep--;
+        renderTutorialSlide();
+      }
+    }
+  </script>
+</body>
+</html>
